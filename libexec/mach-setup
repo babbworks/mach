@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # mach-summary: Guided first setup for machine identity, one workspace, optional scans and sync touchpoints
 # mach-group: upkeep
+# mach-flag: --name | workspace name | personal
 # mach-writes: yes
 # mach-usage: mach setup [--mode existing|join|create] [--name NAME] [--path PATH] [--kind personal|group]
 # mach-usage: mach setup [--starter GIT-URL] [--machine-id ID] [--sync none|syncthing|tailscale|both]

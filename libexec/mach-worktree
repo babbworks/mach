@@ -1,6 +1,17 @@
 #!/usr/bin/env python3
 # mach-summary: Create, describe, update and hand off worktrees with shared per-machine records
 # mach-group: gateway
+# mach-flag: --repo | registered repository name | required for create
+# mach-flag: --branch | new branch name | required for create
+# mach-flag: --purpose | short purpose | required for create or describe
+# mach-flag: --owner | person or agent | required for create or describe
+# mach-flag: --base | base ref | repository HEAD
+# mach-flag: --project | project name | required for describe
+# mach-flag: --status | lifecycle status | depends on action
+# mach-flag: --distinct | distinct work description | unchanged
+# mach-flag: --next | next step | unchanged
+# mach-flag: --links | related paths or links | unchanged
+# mach-flag: --outcome | handoff outcome | required for handoff
 # mach-subcommands: create describe update handoff show
 # mach-usage: mach worktree create --repo NAME --path PATH --branch BRANCH --purpose TEXT --owner TEXT [--base REF]
 # mach-usage: mach worktree describe --project NAME --path PATH --purpose TEXT --owner TEXT
@@ -22,7 +33,8 @@ import socket
 import subprocess
 import sys
 import tempfile
-import tomllib
+sys.path.insert(0, os.path.join(os.environ.get('MACH_HOME') or os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+import minitoml
 
 HOME = Path.home()
 ROOT = Path(os.environ.get('MACH_MF_ROOT', str(HOME / 'machine-flows')))
@@ -135,7 +147,7 @@ def main():
             raise ValueError('new worktree path must not exist and must be under ~/work')
         if not re.fullmatch(r'[A-Za-z0-9._-]+--[A-Za-z0-9._-]+', path.name):
             raise ValueError('worktree name must follow <repo>--<slug>')
-        config = tomllib.loads((ROOT / 'repos/repos.toml').read_text())
+        config = minitoml.loads((ROOT / 'repos/repos.toml').read_text())
         repo = config.get('repos', {}).get(args.repo)
         if not repo or identity() not in repo.get('machines', []):
             raise ValueError('repository is not registered for this machine')

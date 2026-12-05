@@ -1,0 +1,9 @@
+# Proposed, NOT enabled. Install only after approval:
+#   cp config/systemd/mach-muse-pull.* ~/.config/systemd/user/ && systemctl --user daemon-reload
+#   systemctl --user enable --now mach-muse-pull.timer
+[Unit]
+Description=mach: pull Muse returns into the local inbox
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/mach muse pull

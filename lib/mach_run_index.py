@@ -18,7 +18,7 @@ INDEX_COLS = [
     "linear_issue", "requester", "status", "duration", "link",
 ]
 FINISH_STATUSES = frozenset(("done", "failed", "cancelled"))
-LINEAR_RE = re.compile(r"\b((?:NA|NIA)-\d+)\b")
+LINEAR_RE = re.compile(r"\b([A-Z][A-Z0-9]*-\d+)\b")
 HEADER_LINE = ",".join(INDEX_COLS) + "\n"
 
 

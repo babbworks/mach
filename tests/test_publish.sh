@@ -11,7 +11,7 @@ mkdir -p "$TIERS" "$MF/ai-authored/claude/machines" "$MF/plans" "$MF/files" "$MF
 printf '# readme\n' > "$MF/README.md"
 printf 'shared rules\n' > "$MF/ai-authored/AGENTS.md"
 printf 'host facts under /home/someone/work\n' > "$MF/ai-authored/claude/machines/box.md"
-printf 'see DEMO-123 and Example Corp planning\n' > "$MF/plans/01-a.md"
+printf 'see DEMO-123 and Acme planning\n' > "$MF/plans/01-a.md"
 printf 'TOKEN=abcdefghijklmnopqrstuvwxyz0123\n' > "$MF/files/.env"
 FAKE_TOKEN="ghp_$(printf 'abcdefghijklmnopqrstuvwx')"
 printf 'token is %s here\n' "$FAKE_TOKEN" > "$MF/files/note.txt"

@@ -1,0 +1,11 @@
+# Proposed, NOT enabled (see mach-muse-pull.service).
+[Unit]
+Description=mach: pull Muse returns every 30 minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

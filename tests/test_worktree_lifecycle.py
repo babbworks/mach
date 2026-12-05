@@ -30,7 +30,7 @@ class LifecycleTest(unittest.TestCase):
             repo = home / 'repo'
             run('git', 'init', '-q', str(repo))
             run('git', '-C', str(repo), '-c', 'user.name=Test', '-c',
-                'user.email=test@example.invalid', 'commit', '--allow-empty', '-qm', 'base')
+                'user.email=test@invalid', 'commit', '--allow-empty', '-qm', 'base')
             cli = str(source / 'libexec/mach-worktree')
             wt = str(home / 'work/test--na-0-example')
             run(cli, 'create', '--repo', 'test', '--path', wt, '--branch', 'test-example',

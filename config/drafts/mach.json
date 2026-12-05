@@ -1,0 +1,36 @@
+{
+  "name": "Mach Hub",
+  "action_uuid": "6416270F-4DE2-5F9C-9B5E-2D49ED178199",
+  "step_uuid": "83480030-572A-5ECA-86F3-E6566857141D",
+  "group_uuid": "8858E787-8199-545E-8EEB-69A17D76543D",
+  "tags": [
+    "mach"
+  ],
+  "bookmark": "machine-flows",
+  "destinations": {
+    "default": "files/inbox/prompts",
+    "subsystem-setup": "files/inbox/subsystems",
+    "unit-setup": "files/inbox/subsystems",
+    "role-change": "files/inbox/subsystems"
+  },
+  "templates": [
+    {
+      "file": "task-brief.md",
+      "label": "New task brief"
+    },
+    {
+      "file": "research-brief.md",
+      "label": "New research brief"
+    }
+  ],
+  "actions": [
+    "Check frontmatter",
+    "Send to mach",
+    "Quick capture",
+    "Status",
+    "Open result",
+    "Approve",
+    "Reject",
+    "Show next step"
+  ]
+}

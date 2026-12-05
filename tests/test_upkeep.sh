@@ -236,7 +236,7 @@ assert_eq "0" "$SYML" "no symlinks inside the mach repo"
 run onboard --skip-previews
 case "$RC" in 0|1) pass ;; *) flunk "onboard exit $RC: $OUT" ;; esac
 assert_contains "1. Prerequisites" "onboard: prerequisites section"
-assert_contains "Syncthing pairing" "onboard: pairing text"
+assert_contains "Workspace and sync setup" "onboard: setup text"
 assert_contains "would create link" "onboard: previews the link"
 [ -e "$BIN/mach" ] && flunk "onboard without --apply must not link" || pass
 run onboard --skip-previews --apply

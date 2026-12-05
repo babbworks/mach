@@ -192,7 +192,7 @@ The workbook `docs/sheets/mach.xlsx` has the same data plus functions, config ke
 | `scan` | `--reviewed` |  | share: confirm report contents were inspected | `required with --apply` |
 | `services` | `--update` |  | print a proposed patch for the 75/76 index files (never writes them) | `off` |
 | `setup` | `--mode` | `existing\|join\|create` | how to obtain the workspace folder | `existing` |
-| `setup` | `--name` | `NAME` |  |  |
+| `setup` | `--name` | `NAME` | workspace name | `personal` |
 | `setup` | `--path` | `PATH` | Working folder or project id for the run | `the working folder` |
 | `setup` | `--kind` | `personal\|group` | classify this workspace | `personal` |
 | `setup` | `--starter` |  | create: credential-free Git URL or local Git repo | `none` |
@@ -220,15 +220,15 @@ The workbook `docs/sheets/mach.xlsx` has the same data plus functions, config ke
 | `workspace` | `--json` |  | list/status: print structured local data | `off` |
 | `workspace` | `--kind` | `personal\|group` | classify an added/joined workspace | `personal for add; group for join` |
 | `workspace` | `--apply` |  | add/join/use/leave: write the local registry after preview | `preview` |
-| `worktree` | `--repo` | `NAME` |  |  |
+| `worktree` | `--repo` | `NAME` | registered repository name | `required for create` |
 | `worktree` | `--path` | `PATH` | Working folder or project id for the run | `the working folder` |
-| `worktree` | `--branch` | `BRANCH` |  |  |
-| `worktree` | `--purpose` | `TEXT` |  |  |
-| `worktree` | `--owner` | `TEXT` |  |  |
-| `worktree` | `--base` | `REF` |  |  |
-| `worktree` | `--project` | `NAME` |  |  |
-| `worktree` | `--status` | `STATE` |  |  |
-| `worktree` | `--distinct` | `TEXT` |  |  |
-| `worktree` | `--next` | `TEXT` |  |  |
-| `worktree` | `--links` | `TEXT` |  |  |
-| `worktree` | `--outcome` | `TEXT` |  |  |
+| `worktree` | `--branch` | `BRANCH` | new branch name | `required for create` |
+| `worktree` | `--purpose` | `TEXT` | short purpose | `required for create or describe` |
+| `worktree` | `--owner` | `TEXT` | person or agent | `required for create or describe` |
+| `worktree` | `--base` | `REF` | base ref | `repository HEAD` |
+| `worktree` | `--project` | `NAME` | project name | `required for describe` |
+| `worktree` | `--status` | `STATE` | lifecycle status | `depends on action` |
+| `worktree` | `--distinct` | `TEXT` | distinct work description | `unchanged` |
+| `worktree` | `--next` | `TEXT` | next step | `unchanged` |
+| `worktree` | `--links` | `TEXT` | related paths or links | `unchanged` |
+| `worktree` | `--outcome` | `TEXT` | handoff outcome | `required for handoff` |

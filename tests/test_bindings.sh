@@ -71,7 +71,7 @@ run demo --json; assert_rc 0 "tree json"; assert_json "tree json valid"; assert_
 run demo; assert_rc 0 "plain tree unchanged"; assert_not_contains 'U-0001' "plain output has no IDs"
 
 # address a unit by Assembly ID; the working folder comes from the binding for THIS machine
-run demo U-0001 --to codex --dry-run hello; assert_rc 0 "ID send dry-run"; assert_contains 'Working root: ~/checkout' "folder from the binding"; assert_not_contains '~/projects/example' "not the manifest target path"
+run demo U-0001 --to codex --dry-run hello; assert_rc 0 "ID send dry-run"; assert_contains 'Working root: ~/checkout' "folder from the binding"; assert_not_contains "$(printf '%s' '~')/projects/example" "not the manifest target path"
 run demo alpha --to codex --dry-run hello; assert_rc 0 "legacy key still works"; assert_contains 'Working root: ~/checkout' "legacy send also uses the bound folder"
 run demo U-0001 --dry-run hello; assert_rc 0 "ID to a Grok Bot lead"; assert_contains '<redacted>' "router dry-run"
 
