@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+# mach-summary: Create, describe, update and hand off worktrees with shared per-machine records
+# mach-group: gateway
+# mach-subcommands: create describe update handoff show
+# mach-usage: mach worktree create --repo NAME --path PATH --branch BRANCH --purpose TEXT --owner TEXT [--base REF]
+# mach-usage: mach worktree describe --project NAME --path PATH --purpose TEXT --owner TEXT
+# mach-usage: mach worktree update --path PATH [--status STATE] [--purpose TEXT] [--distinct TEXT] [--next TEXT] [--links TEXT]
+# mach-usage: mach worktree handoff --path PATH --outcome TEXT [--status STATE] [--next TEXT]
+# mach-usage: mach worktree show [--project NAME]
+# mach-help: Explicit lifecycle events store one advisory record per worktree and refresh local observations. No work is committed or pushed.
+# mach-help: Create requires a registered local repository and creates a new branch under ~/work. Descriptions are synced, not locks.
+# mach-help: Use python3 ~/machine-flows/scripts/project-activity.py show to see records alongside observed Git state.
+"""Create, describe and hand off local worktrees using shared per-worktree records."""
+import argparse
+import datetime as dt
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import socket
+import subprocess
+import sys
+import tempfile
+import tomllib
+
+HOME = Path.home()
+ROOT = Path(os.environ.get('MACH_MF_ROOT', str(HOME / 'machine-flows')))
+RECORDS = ROOT / 'files/project-coordination/worktrees'
+STATES = ('active', 'paused', 'completed', 'superseded', 'unknown', 'creation-failed')
+
+
+def now():
+    return dt.datetime.now(dt.timezone.utc).isoformat()
+
+
+def identity():
+    host = socket.gethostname()
+    return os.environ.get('MACH_HOST') or os.environ.get('MACH_MACHINE') or host
+
+
+def atomic_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix='.record-', dir=path.parent)
+    try:
+        with os.fdopen(fd, 'w') as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+            f.write('\n')
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+
+def key(path):
+    return hashlib.sha256(str(path).encode()).hexdigest()[:20] + '.json'
+
+
+def record_path(path):
+    return RECORDS / identity() / key(path)
+
+
+def load(path):
+    target = record_path(path)
+    if not target.is_file():
+        raise ValueError(f'No description for {path}; use describe first')
+    return json.loads(target.read_text())
+
+
+def refresh():
+    p = subprocess.run([sys.executable, str(ROOT / 'scripts/project-activity.py'), 'refresh'], check=False)
+    if p.returncode:
+        print('WARNING: worktree record saved, but report refresh failed; retry project-activity.py refresh.', file=sys.stderr)
+
+
+def actual_worktree(path):
+    p = subprocess.run(['git', '-C', str(path), 'rev-parse', '--show-toplevel'], text=True, capture_output=True)
+    if p.returncode or Path(p.stdout.strip()).resolve() != path:
+        raise ValueError(f'{path} is not the root of an existing Git worktree')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest='command', required=True)
+    cr = sub.add_parser('create', help='create a worktree and its purpose record')
+    cr.add_argument('--repo', required=True, help='registered repository name')
+    cr.add_argument('--path', required=True, help='new path under ~/work')
+    cr.add_argument('--branch', required=True, help='new branch name')
+    cr.add_argument('--base', help='existing base ref; defaults to repository HEAD')
+    cr.add_argument('--purpose', required=True)
+    cr.add_argument('--owner', required=True)
+    desc = sub.add_parser('describe', help='describe an existing local worktree')
+    desc.add_argument('--path', required=True)
+    desc.add_argument('--purpose', required=True)
+    desc.add_argument('--owner', required=True)
+    desc.add_argument('--project', required=True)
+    up = sub.add_parser('update', help='record meaningful status or scope changes')
+    up.add_argument('--path', required=True)
+    up.add_argument('--status', choices=STATES)
+    for flag in ('purpose', 'owner', 'distinct', 'next', 'links'):
+        up.add_argument('--' + flag)
+    hand = sub.add_parser('handoff', help='record an outcome and next step')
+    hand.add_argument('--path', required=True)
+    hand.add_argument('--status', choices=('active', 'paused', 'completed', 'superseded'), default='paused')
+    hand.add_argument('--outcome', required=True)
+    hand.add_argument('--next', default='')
+    show = sub.add_parser('show', help='show all shared descriptions')
+    show.add_argument('--project')
+    args = parser.parse_args()
+    if os.environ.get('MACH_DRY_RUN') == '1' and args.command != 'show':
+        print(f'Dry run: would {args.command} worktree {args.path}; no files changed')
+        return 0
+    if args.command == 'show':
+        count = 0
+        for file in sorted(RECORDS.glob('*/*.json')):
+            try:
+                record = json.loads(file.read_text())
+                if args.project and record.get('project') != args.project:
+                    continue
+                print(f"{record['project']} | {record['status']} | {record['machine']} | {record['path']}")
+                print(f"  Purpose: {record['purpose']} | Owner: {record['owner']} | Updated: {record['updated']}")
+                for field in ('distinct', 'outcome', 'next', 'links'):
+                    if record.get(field):
+                        print(f"  {field.title()}: {record[field]}")
+                count += 1
+            except (OSError, ValueError, KeyError) as exc:
+                print(f'Unreadable {file}: {exc}', file=sys.stderr)
+        if not count:
+            print('No matching descriptions; use describe for an existing worktree.')
+        return 0
+    path = Path(args.path).expanduser().resolve()
+    if args.command == 'create':
+        root = (HOME / 'work').resolve()
+        if root not in path.parents or path.exists():
+            raise ValueError('new worktree path must not exist and must be under ~/work')
+        if not re.fullmatch(r'[A-Za-z0-9._-]+--[A-Za-z0-9._-]+', path.name):
+            raise ValueError('worktree name must follow <repo>--<slug>')
+        config = tomllib.loads((ROOT / 'repos/repos.toml').read_text())
+        repo = config.get('repos', {}).get(args.repo)
+        if not repo or identity() not in repo.get('machines', []):
+            raise ValueError('repository is not registered for this machine')
+        source = HOME / repo['path']
+        record = {'schema': 1, 'machine': identity(), 'project': args.repo, 'path': str(path),
+                  'branch': args.branch, 'purpose': args.purpose, 'owner': args.owner,
+                  'status': 'creation-failed', 'created': now(), 'updated': now()}
+        target = record_path(path)
+        if target.exists():
+            raise ValueError('record already exists; choose another path or inspect the record')
+        atomic_json(target, record)
+        cmd = ['git', '-C', str(source), 'worktree', 'add', '-b', args.branch, str(path)]
+        if args.base:
+            cmd.append(args.base)
+        p = subprocess.run(cmd, check=False)
+        if p.returncode:
+            print(f'Creation failed; retained record at {target}', file=sys.stderr)
+            return p.returncode
+        record['status'] = 'active'
+        record['updated'] = now()
+        atomic_json(target, record)
+    elif args.command == 'describe':
+        actual_worktree(path)
+        target = record_path(path)
+        if target.exists():
+            raise ValueError('record exists; use update')
+        record = {'schema': 1, 'machine': identity(), 'project': args.project, 'path': str(path),
+                  'purpose': args.purpose, 'owner': args.owner, 'status': 'unknown',
+                  'created': now(), 'updated': now()}
+        atomic_json(target, record)
+    else:
+        record = load(path)
+        if args.command == 'update':
+            values = {k: getattr(args, k) for k in ('status', 'purpose', 'owner', 'distinct', 'next', 'links')}
+            if all(v is None for v in values.values()):
+                raise ValueError('supply at least one field to update')
+            record.update({k: v for k, v in values.items() if v is not None})
+        else:
+            record.update(status=args.status, outcome=args.outcome, next=args.next)
+        record['updated'] = now()
+        atomic_json(record_path(path), record)
+    print(f'Recorded {path} ({record["status"]})')
+    refresh()
+    return 0
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except (ValueError, OSError, json.JSONDecodeError) as exc:
+        print(f'worktree lifecycle: {exc}', file=sys.stderr)
+        sys.exit(2)

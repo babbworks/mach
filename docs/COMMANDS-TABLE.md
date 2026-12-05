@@ -69,6 +69,11 @@ The workbook `docs/sheets/mach.xlsx` has the same data plus functions, config ke
 | `workspace` | `use` | `mach workspace use NAME [--apply]` | Manage local machine-flows workspace roots and select the default for mach | upkeep | working | yes | yes | no |
 | `workspace` | `status` | `mach workspace status [NAME] [--json]` | Manage local machine-flows workspace roots and select the default for mach | upkeep | working | yes | no | no |
 | `workspace` | `leave` | `mach workspace leave NAME [--apply]` | Manage local machine-flows workspace roots and select the default for mach | upkeep | working | yes | yes | no |
+| `worktree` | `create` | `mach worktree create --repo NAME --path PATH --branch BRANCH --purpose TEXT --owner TEXT [--base REF]` | Create, describe, update and hand off worktrees with shared per-machine records | gateway | working | no | no | no |
+| `worktree` | `describe` | `mach worktree describe --project NAME --path PATH --purpose TEXT --owner TEXT` | Create, describe, update and hand off worktrees with shared per-machine records | gateway | working | no | no | no |
+| `worktree` | `update` | `mach worktree update --path PATH [--status STATE] [--purpose TEXT] [--distinct TEXT] [--next TEXT] [--links TEXT]` | Create, describe, update and hand off worktrees with shared per-machine records | gateway | working | no | no | no |
+| `worktree` | `handoff` | `mach worktree handoff --path PATH --outcome TEXT [--status STATE] [--next TEXT]` | Create, describe, update and hand off worktrees with shared per-machine records | gateway | working | no | no | no |
+| `worktree` | `show` | `mach worktree show [--project NAME]` | Create, describe, update and hand off worktrees with shared per-machine records | gateway | working | no | no | no |
 
 ## Flags
 
@@ -215,3 +220,15 @@ The workbook `docs/sheets/mach.xlsx` has the same data plus functions, config ke
 | `workspace` | `--json` |  | list/status: print structured local data | `off` |
 | `workspace` | `--kind` | `personal\|group` | classify an added/joined workspace | `personal for add; group for join` |
 | `workspace` | `--apply` |  | add/join/use/leave: write the local registry after preview | `preview` |
+| `worktree` | `--repo` | `NAME` |  |  |
+| `worktree` | `--path` | `PATH` | Working folder or project id for the run | `the working folder` |
+| `worktree` | `--branch` | `BRANCH` |  |  |
+| `worktree` | `--purpose` | `TEXT` |  |  |
+| `worktree` | `--owner` | `TEXT` |  |  |
+| `worktree` | `--base` | `REF` |  |  |
+| `worktree` | `--project` | `NAME` |  |  |
+| `worktree` | `--status` | `STATE` |  |  |
+| `worktree` | `--distinct` | `TEXT` |  |  |
+| `worktree` | `--next` | `TEXT` |  |  |
+| `worktree` | `--links` | `TEXT` |  |  |
+| `worktree` | `--outcome` | `TEXT` |  |  |

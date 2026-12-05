@@ -356,7 +356,7 @@ class Identity(unittest.TestCase):
             fh.write(text)
 
     def test_machine_id_file_beats_hostname(self):
-        os.environ['MACH_HOSTNAME'] = 'tpad'
+        os.environ['MACH_HOSTNAME'] = 'unknown-host'
         self.addCleanup(os.environ.pop, 'MACH_HOSTNAME', None)
         self.marker('workstation-c\n')
         self.assertEqual(mr.identity(), 'workstation-c')
@@ -423,7 +423,7 @@ class Cli(unittest.TestCase):
         self.assertEqual([r['name'] for r in data['repos']], ['mach', 'toolbox'])
 
     def test_status_finds_legacy_clone(self):
-        legacy = self.home / 'na' / 'mach'
+        legacy = self.home / 'projects' / 'mach'
         legacy.mkdir(parents=True)
         subprocess.run(['git', 'init', '-q', '-b', 'main', str(legacy)], env=GIT_ENV, check=True)
         data = json.loads(self.mach('status', '--json').stdout)
@@ -431,14 +431,14 @@ class Cli(unittest.TestCase):
         self.assertEqual((mach['state'], mach['found_at']), ('legacy', 'projects/mach'))
 
     def test_unknown_machine_name_is_flagged_not_silent(self):
-        self.env['MACH_HOST'] = 'tpad'
+        self.env['MACH_HOST'] = 'unknown-host'
         p = self.mach('status')
         self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
         self.assertIn('not named in the manifest', p.stdout)
         self.assertIn('workstation-c', p.stdout)
 
     def test_unknown_machine_name_in_json(self):
-        self.env['MACH_HOST'] = 'tpad'
+        self.env['MACH_HOST'] = 'unknown-host'
         data = json.loads(self.mach('status', '--json').stdout)
         self.assertEqual(data['repos'], [])
         self.assertIn('workstation-c', data['known_machines'])

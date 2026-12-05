@@ -589,3 +589,21 @@ Unit sends execute immediately. Grok Bot uses a router webhook when private secr
 `new`, `unit` and `role` preview changes; --apply writes with a staging backup. Lint exits 2 for FAIL, 1 for WARN.
 ```
 
+## mach worktree
+
+Create, describe, update and hand off worktrees with shared per-machine records
+
+```text
+mach worktree create --repo NAME --path PATH --branch BRANCH --purpose TEXT --owner TEXT [--base REF]
+mach worktree describe --project NAME --path PATH --purpose TEXT --owner TEXT
+mach worktree update --path PATH [--status STATE] [--purpose TEXT] [--distinct TEXT] [--next TEXT] [--links TEXT]
+mach worktree handoff --path PATH --outcome TEXT [--status STATE] [--next TEXT]
+mach worktree show [--project NAME]
+```
+
+```text
+Explicit lifecycle events store one advisory record per worktree and refresh local observations. No work is committed or pushed.
+Create requires a registered local repository and creates a new branch under ~/work. Descriptions are synced, not locks.
+Use python3 ~/machine-flows/scripts/project-activity.py show to see records alongside observed Git state.
+```
+

@@ -140,3 +140,15 @@ subsystem,--replace,,replace an existing manifest,off
 workspace,--json,,list/status: print structured local data,off
 workspace,--kind,personal|group,classify an added/joined workspace,personal for add; group for join
 workspace,--apply,,add/join/use/leave: write the local registry after preview,preview
+worktree,--repo,NAME,,
+worktree,--path,PATH,Working folder or project id for the run,the working folder
+worktree,--branch,BRANCH,,
+worktree,--purpose,TEXT,,
+worktree,--owner,TEXT,,
+worktree,--base,REF,,
+worktree,--project,NAME,,
+worktree,--status,STATE,,
+worktree,--distinct,TEXT,,
+worktree,--next,TEXT,,
+worktree,--links,TEXT,,
+worktree,--outcome,TEXT,,
